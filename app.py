@@ -1,5 +1,5 @@
 import sqlite3
-from datetime import date
+from datetime import date, timedelta
 from flask import Flask, render_template, request, redirect
 
 app = Flask(__name__)
@@ -14,6 +14,7 @@ def datenbank_vorbereiten():
             datum TEXT NOT NULL,
             notiz TEXT,
             email TEXT NOT NULL,
+            vorlauf_tage INTEGER DEFAULT 7,
             erinnert INTEGER DEFAULT 0
         )
     """)
@@ -21,28 +22,31 @@ def datenbank_vorbereiten():
     verbindung.close()
 
 def erinnerungen_pruefen():
-    heute = date.today().isoformat()
+    heute = date.today()
     verbindung = sqlite3.connect("termine.db")
     zeiger = verbindung.cursor()
 
     zeiger.execute(
-        "SELECT id, titel, datum, notiz, email FROM termine WHERE datum <= ? AND erinnert = 0",
-        (heute,)
+        "SELECT id, titel, datum, notiz, email, vorlauf_tage FROM termine WHERE erinnert = 0"
     )
-    faellige_termine = zeiger.fetchall()
+    offene_termine = zeiger.fetchall()
 
-    for termin in faellige_termine:
-        termin_id, titel, datum, notiz, email = termin
-        print("\n" + "=" * 50)
-        print("AUTOMATISCHE E-MAIL-ERINNERUNG WIRD VERSENDET:")
-        print(f"An:      {email}")
-        print(f"Betreff: TerminWächter Erinnerung – {titel} ({datum})")
-        print(f"Text:    Hallo, die Frist '{titel}' war/ist am {datum} fällig.")
-        if notiz:
-            print(f"Notiz:   {notiz}")
-        print("=" * 50 + "\n")
+    for termin in offene_termine:
+        termin_id, titel, datum_text, notiz, email, vorlauf_tage = termin
+        faellig_am = date.fromisoformat(datum_text)
+        erinnerung_ab = faellig_am - timedelta(days=vorlauf_tage)
 
-        zeiger.execute("UPDATE termine SET erinnert = 1 WHERE id = ?", (termin_id,))
+        if heute >= erinnerung_ab:
+            print("\n" + "=" * 50)
+            print("AUTOMATISCHE E-MAIL-ERINNERUNG WIRD VERSENDET:")
+            print(f"An:      {email}")
+            print(f"Betreff: TerminWächter Erinnerung – {titel} (fällig am {datum_text})")
+            print(f"Text:    Hallo, die Frist '{titel}' ist am {datum_text} fällig (Vorlaufzeit: {vorlauf_tage} Tage).")
+            if notiz:
+                print(f"Notiz:   {notiz}")
+            print("=" * 50 + "\n")
+
+            zeiger.execute("UPDATE termine SET erinnert = 1 WHERE id = ?", (termin_id,))
 
     verbindung.commit()
     verbindung.close()
@@ -57,9 +61,10 @@ def startseite():
         datum = request.form["datum"]
         notiz = request.form["notiz"]
         email = request.form["email"]
+        vorlauf_tage = int(request.form["vorlauf_tage"])
         zeiger.execute(
-            "INSERT INTO termine (titel, datum, notiz, email, erinnert) VALUES (?, ?, ?, ?, 0)",
-            (titel, datum, notiz, email)
+            "INSERT INTO termine (titel, datum, notiz, email, vorlauf_tage, erinnert) VALUES (?, ?, ?, ?, ?, 0)",
+            (titel, datum, notiz, email, vorlauf_tage)
         )
         verbindung.commit()
         verbindung.close()
@@ -68,7 +73,7 @@ def startseite():
 
     erinnerungen_pruefen()
 
-    zeiger.execute("SELECT id, titel, datum, notiz, email, erinnert FROM termine ORDER BY datum ASC")
+    zeiger.execute("SELECT id, titel, datum, notiz, email, vorlauf_tage, erinnert FROM termine ORDER BY datum ASC")
     alle_termine = zeiger.fetchall()
     verbindung.close()
 
@@ -98,15 +103,16 @@ def termin_bearbeiten(termin_id):
         datum = request.form["datum"]
         notiz = request.form["notiz"]
         email = request.form["email"]
+        vorlauf_tage = int(request.form["vorlauf_tage"])
         zeiger.execute(
-            "UPDATE termine SET titel = ?, datum = ?, notiz = ?, email = ?, erinnert = 0 WHERE id = ?",
-            (titel, datum, notiz, email, termin_id)
+            "UPDATE termine SET titel = ?, datum = ?, notiz = ?, email = ?, vorlauf_tage = ?, erinnert = 0 WHERE id = ?",
+            (titel, datum, notiz, email, vorlauf_tage, termin_id)
         )
         verbindung.commit()
         verbindung.close()
         return redirect("/")
 
-    zeiger.execute("SELECT id, titel, datum, notiz, email FROM termine WHERE id = ?", (termin_id,))
+    zeiger.execute("SELECT id, titel, datum, notiz, email, vorlauf_tage FROM termine WHERE id = ?", (termin_id,))
     ein_termin = zeiger.fetchone()
     verbindung.close()
 

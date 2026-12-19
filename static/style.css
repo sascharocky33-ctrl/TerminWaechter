@@ -53,7 +53,9 @@ label {
 
 input[type="text"],
 input[type="date"],
-input[type="email"] {
+input[type="email"],
+select {
+
 
     width: 100%;
     padding: 10px;

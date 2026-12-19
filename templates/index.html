@@ -24,6 +24,16 @@
                     <input type="date" name="datum" required>
                 </p>
                 <p>
+                    <label>Wann soll erinnert werden?</label>
+                    <select name="vorlauf_tage">
+                        <option value="0">Am Tag der Fälligkeit</option>
+                        <option value="3">3 Tage vorher</option>
+                        <option value="7" selected>7 Tage vorher</option>
+                        <option value="14">14 Tage vorher</option>
+                        <option value="30">30 Tage vorher</option>
+                    </select>
+                </p>
+                <p>
                     <label>E-Mail-Adresse für die Erinnerung:</label>
                     <input type="email" name="email" placeholder="info@firma.de" required>
                 </p>
@@ -46,8 +56,8 @@
                                 <br><small style="color: #64748b;">{{ termin[3] }}</small>
                             {% endif %}
                             <br><small style="color: #334155;">
-                                E-Mail: {{ termin[4] }} |
-                                {% if termin[5] == 1 %}
+                                E-Mail: {{ termin[4] }} | Vorlauf: {{ termin[5] }} Tage |
+                                {% if termin[6] == 1 %}
                                     <span style="color: #16a34a; font-weight: bold;">Erinnerung versendet</span>
                                 {% else %}
                                     <span>Wartet auf Versand</span>
@@ -78,8 +88,8 @@
                                 <br><small style="color: #64748b;">{{ termin[3] }}</small>
                             {% endif %}
                             <br><small style="color: #334155;">
-                                E-Mail: {{ termin[4] }} |
-                                {% if termin[5] == 1 %}
+                                E-Mail: {{ termin[4] }} | Vorlauf: {{ termin[5] }} Tage |
+                                {% if termin[6] == 1 %}
                                     <span style="color: #16a34a; font-weight: bold;">Erinnerung versendet</span>
                                 {% else %}
                                     <span>Erinnerung geplant</span>
