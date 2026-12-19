@@ -1,0 +1,133 @@
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f6f9;
+    color: #333;
+    margin: 0;
+    padding: 30px 15px;
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+header {
+    background-color: #1e293b;
+    color: white;
+    padding: 25px 30px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+}
+
+header h1 {
+    margin: 0 0 5px 0;
+    font-size: 28px;
+}
+
+header p {
+    margin: 0;
+    color: #cbd5e1;
+}
+
+.karte {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    margin-bottom: 25px;
+}
+
+.karte h2 {
+    margin-top: 0;
+    font-size: 20px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 10px;
+}
+
+label {
+    font-weight: 600;
+    display: block;
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+input[type="text"],
+input[type="date"],
+input[type="email"] {
+
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 15px;
+    box-sizing: border-box;
+}
+
+.btn {
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn:hover {
+    background-color: #1d4ed8;
+}
+
+.btn-klein {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+
+.btn-grau {
+    background-color: #64748b;
+}
+
+.btn-grau:hover {
+    background-color: #475569;
+}
+
+.btn-rot {
+    background-color: #dc2626;
+}
+
+.btn-rot:hover {
+    background-color: #b91c1c;
+}
+
+.termin-liste {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.termin-eintrag {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    background-color: #ffffff;
+}
+
+.termin-eintrag.ueberfaellig {
+    border-left: 5px solid #dc2626;
+    background-color: #fef2f2;
+}
+
+.termin-eintrag.anstehend {
+    border-left: 5px solid #16a34a;
+}
+
+.aktionen {
+    display: flex;
+    gap: 8px;
+}

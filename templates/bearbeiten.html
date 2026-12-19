@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Termin bearbeiten – TerminWächter</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>TerminWächter</h1>
+            <p>Termin oder Frist anpassen</p>
+        </header>
+
+        <div class="karte">
+            <h2>Termin bearbeiten</h2>
+            <form method="POST">
+                <p>
+                    <label>Titel:</label>
+                    <input type="text" name="titel" value="{{ termin[1] }}" required>
+                </p>
+                <p>
+                    <label>Fälligkeitsdatum:</label>
+                    <input type="date" name="datum" value="{{ termin[2] }}" required>
+                </p>
+                <p>
+                    <label>E-Mail-Adresse für die Erinnerung:</label>
+                    <input type="email" name="email" value="{{ termin[4] }}" required>
+                </p>
+                <p>
+                    <label>Notiz (optional):</label>
+                    <input type="text" name="notiz" value="{{ termin[3] or '' }}">
+                </p>
+                <div class="aktionen">
+                    <button type="submit" class="btn">Änderungen speichern</button>
+                    <a href="/" class="btn btn-grau">Abbrechen</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

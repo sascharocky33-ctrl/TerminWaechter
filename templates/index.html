@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>TerminWächter</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>TerminWächter</h1>
+            <p>Fristen- und Terminverwaltung für Unternehmen</p>
+        </header>
+
+        <div class="karte">
+            <h2>Neuen Termin / Frist eintragen</h2>
+            <form method="POST" action="/">
+                <p>
+                    <label>Titel (z. B. Handyvertrag kündigen):</label>
+                    <input type="text" name="titel" required>
+                </p>
+                <p>
+                    <label>Fälligkeitsdatum:</label>
+                    <input type="date" name="datum" required>
+                </p>
+                <p>
+                    <label>E-Mail-Adresse für die Erinnerung:</label>
+                    <input type="email" name="email" placeholder="info@firma.de" required>
+                </p>
+                <p>
+                    <label>Notiz (optional):</label>
+                    <input type="text" name="notiz">
+                </p>
+                <button type="submit" class="btn">Termin speichern</button>
+            </form>
+        </div>
+
+        <div class="karte">
+            <h2 style="color: #dc2626;">Überfällige Termine ({{ ueberfaellig|length }})</h2>
+            <ul class="termin-liste">
+                {% for termin in ueberfaellig %}
+                    <li class="termin-eintrag ueberfaellig">
+                        <div>
+                            <strong>{{ termin[2] }}</strong> – {{ termin[1] }}
+                            {% if termin[3] %}
+                                <br><small style="color: #64748b;">{{ termin[3] }}</small>
+                            {% endif %}
+                            <br><small style="color: #334155;">
+                                E-Mail: {{ termin[4] }} |
+                                {% if termin[5] == 1 %}
+                                    <span style="color: #16a34a; font-weight: bold;">Erinnerung versendet</span>
+                                {% else %}
+                                    <span>Wartet auf Versand</span>
+                                {% endif %}
+                            </small>
+                        </div>
+                        <div class="aktionen">
+                            <a href="/bearbeiten/{{ termin[0] }}" class="btn btn-klein btn-grau">Bearbeiten</a>
+                            <form method="POST" action="/loeschen/{{ termin[0] }}" style="margin: 0;">
+                                <button type="submit" class="btn btn-klein btn-rot">Löschen</button>
+                            </form>
+                        </div>
+                    </li>
+                {% else %}
+                    <li>Keine überfälligen Termine – alles im grünen Bereich!</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="karte">
+            <h2>Anstehende Termine ({{ anstehend|length }})</h2>
+            <ul class="termin-liste">
+                {% for termin in anstehend %}
+                    <li class="termin-eintrag anstehend">
+                        <div>
+                            <strong>{{ termin[2] }}</strong> – {{ termin[1] }}
+                            {% if termin[3] %}
+                                <br><small style="color: #64748b;">{{ termin[3] }}</small>
+                            {% endif %}
+                            <br><small style="color: #334155;">
+                                E-Mail: {{ termin[4] }} |
+                                {% if termin[5] == 1 %}
+                                    <span style="color: #16a34a; font-weight: bold;">Erinnerung versendet</span>
+                                {% else %}
+                                    <span>Erinnerung geplant</span>
+                                {% endif %}
+                            </small>
+                        </div>
+                        <div class="aktionen">
+                            <a href="/bearbeiten/{{ termin[0] }}" class="btn btn-klein btn-grau">Bearbeiten</a>
+                            <form method="POST" action="/loeschen/{{ termin[0] }}" style="margin: 0;">
+                                <button type="submit" class="btn btn-klein btn-rot">Löschen</button>
+                            </form>
+                        </div>
+                    </li>
+                {% else %}
+                    <li>Keine anstehenden Termine eingetragen.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
