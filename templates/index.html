@@ -7,9 +7,12 @@
 </head>
 <body>
     <div class="container">
-        <header>
-            <h1>TerminWächter</h1>
-            <p>Fristen- und Terminverwaltung für Unternehmen</p>
+        <header style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1>TerminWächter</h1>
+                <p>Angemeldet als: <strong>{{ firmenname }}</strong></p>
+            </div>
+            <a href="/logout" class="btn btn-klein btn-grau">Abmelden</a>
         </header>
 
         <div class="karte">

@@ -1,15 +1,26 @@
 import sqlite3
 from datetime import date, timedelta
-from flask import Flask, render_template, request, redirect
+from flask import Flask, render_template, request, redirect, session
+from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
+app.secret_key = "terminwaechter-geheimer-schluessel-bitte-spaeter-aendern"
 
 def datenbank_vorbereiten():
     verbindung = sqlite3.connect("termine.db")
     zeiger = verbindung.cursor()
     zeiger.execute("""
+        CREATE TABLE IF NOT EXISTS firmen (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            firmenname TEXT NOT NULL,
+            email TEXT NOT NULL UNIQUE,
+            passwort_hash TEXT NOT NULL
+        )
+    """)
+    zeiger.execute("""
         CREATE TABLE IF NOT EXISTS termine (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            firma_id INTEGER NOT NULL,
             titel TEXT NOT NULL,
             datum TEXT NOT NULL,
             notiz TEXT,
@@ -51,8 +62,66 @@ def erinnerungen_pruefen():
     verbindung.commit()
     verbindung.close()
 
+@app.route("/registrieren", methods=["GET", "POST"])
+def registrieren():
+    if request.method == "POST":
+        firmenname = request.form["firmenname"]
+        email = request.form["email"].strip().lower()
+        passwort = request.form["passwort"]
+        passwort_hash = generate_password_hash(passwort)
+
+        verbindung = sqlite3.connect("termine.db")
+        zeiger = verbindung.cursor()
+        try:
+            zeiger.execute(
+                "INSERT INTO firmen (firmenname, email, passwort_hash) VALUES (?, ?, ?)",
+                (firmenname, email, passwort_hash)
+            )
+            verbindung.commit()
+            firma_id = zeiger.lastrowid
+            verbindung.close()
+
+            session["firma_id"] = firma_id
+            session["firmenname"] = firmenname
+            return redirect("/")
+        except sqlite3.IntegrityError:
+            verbindung.close()
+            return render_template("registrieren.html", fehler="Diese E-Mail-Adresse ist bereits registriert.")
+
+    return render_template("registrieren.html")
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        email = request.form["email"].strip().lower()
+        passwort = request.form["passwort"]
+
+        verbindung = sqlite3.connect("termine.db")
+        zeiger = verbindung.cursor()
+        zeiger.execute("SELECT id, firmenname, passwort_hash FROM firmen WHERE email = ?", (email,))
+        firma = zeiger.fetchone()
+        verbindung.close()
+
+        if firma and check_password_hash(firma[2], passwort):
+            session["firma_id"] = firma[0]
+            session["firmenname"] = firma[1]
+            return redirect("/")
+        else:
+            return render_template("login.html", fehler="E-Mail-Adresse oder Passwort ist falsch.")
+
+    return render_template("login.html")
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect("/login")
+
 @app.route("/", methods=["GET", "POST"])
 def startseite():
+    if "firma_id" not in session:
+        return redirect("/login")
+
+    firma_id = session["firma_id"]
     verbindung = sqlite3.connect("termine.db")
     zeiger = verbindung.cursor()
 
@@ -63,8 +132,8 @@ def startseite():
         email = request.form["email"]
         vorlauf_tage = int(request.form["vorlauf_tage"])
         zeiger.execute(
-            "INSERT INTO termine (titel, datum, notiz, email, vorlauf_tage, erinnert) VALUES (?, ?, ?, ?, ?, 0)",
-            (titel, datum, notiz, email, vorlauf_tage)
+            "INSERT INTO termine (firma_id, titel, datum, notiz, email, vorlauf_tage, erinnert) VALUES (?, ?, ?, ?, ?, ?, 0)",
+            (firma_id, titel, datum, notiz, email, vorlauf_tage)
         )
         verbindung.commit()
         verbindung.close()
@@ -73,7 +142,10 @@ def startseite():
 
     erinnerungen_pruefen()
 
-    zeiger.execute("SELECT id, titel, datum, notiz, email, vorlauf_tage, erinnert FROM termine ORDER BY datum ASC")
+    zeiger.execute(
+        "SELECT id, titel, datum, notiz, email, vorlauf_tage, erinnert FROM termine WHERE firma_id = ? ORDER BY datum ASC",
+        (firma_id,)
+    )
     alle_termine = zeiger.fetchall()
     verbindung.close()
 
@@ -89,12 +161,17 @@ def startseite():
 
     return render_template(
         "index.html",
+        firmenname=session["firmenname"],
         ueberfaellig=ueberfaellige_termine,
         anstehend=anstehende_termine
     )
 
 @app.route("/bearbeiten/<int:termin_id>", methods=["GET", "POST"])
 def termin_bearbeiten(termin_id):
+    if "firma_id" not in session:
+        return redirect("/login")
+
+    firma_id = session["firma_id"]
     verbindung = sqlite3.connect("termine.db")
     zeiger = verbindung.cursor()
 
@@ -105,24 +182,34 @@ def termin_bearbeiten(termin_id):
         email = request.form["email"]
         vorlauf_tage = int(request.form["vorlauf_tage"])
         zeiger.execute(
-            "UPDATE termine SET titel = ?, datum = ?, notiz = ?, email = ?, vorlauf_tage = ?, erinnert = 0 WHERE id = ?",
-            (titel, datum, notiz, email, vorlauf_tage, termin_id)
+            "UPDATE termine SET titel = ?, datum = ?, notiz = ?, email = ?, vorlauf_tage = ?, erinnert = 0 WHERE id = ? AND firma_id = ?",
+            (titel, datum, notiz, email, vorlauf_tage, termin_id, firma_id)
         )
         verbindung.commit()
         verbindung.close()
         return redirect("/")
 
-    zeiger.execute("SELECT id, titel, datum, notiz, email, vorlauf_tage FROM termine WHERE id = ?", (termin_id,))
+    zeiger.execute(
+        "SELECT id, titel, datum, notiz, email, vorlauf_tage FROM termine WHERE id = ? AND firma_id = ?",
+        (termin_id, firma_id)
+    )
     ein_termin = zeiger.fetchone()
     verbindung.close()
+
+    if not ein_termin:
+        return redirect("/")
 
     return render_template("bearbeiten.html", termin=ein_termin)
 
 @app.route("/loeschen/<int:termin_id>", methods=["POST"])
 def termin_loeschen(termin_id):
+    if "firma_id" not in session:
+        return redirect("/login")
+
+    firma_id = session["firma_id"]
     verbindung = sqlite3.connect("termine.db")
     zeiger = verbindung.cursor()
-    zeiger.execute("DELETE FROM termine WHERE id = ?", (termin_id,))
+    zeiger.execute("DELETE FROM termine WHERE id = ? AND firma_id = ?", (termin_id, firma_id))
     verbindung.commit()
     verbindung.close()
     return redirect("/")

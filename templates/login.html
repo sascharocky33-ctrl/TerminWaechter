@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Anmelden – TerminWächter</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>TerminWächter</h1>
+            <p>Fristen- und Terminverwaltung für Unternehmen</p>
+        </header>
+
+        <div class="karte">
+            <h2>Anmelden</h2>
+
+            {% if fehler %}
+                <p style="color: #dc2626; font-weight: bold;">{{ fehler }}</p>
+            {% endif %}
+
+            <form method="POST">
+                <p>
+                    <label>E-Mail-Adresse:</label>
+                    <input type="email" name="email" placeholder="info@muster-gmbh.de" required>
+                </p>
+                <p>
+                    <label>Passwort:</label>
+                    <input type="password" name="passwort" required>
+                </p>
+                <button type="submit" class="btn">Einloggen</button>
+            </form>
+
+            <p style="margin-top: 20px;">
+                Noch kein Firmenkonto? <a href="/registrieren">Jetzt kostenlos registrieren</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>
