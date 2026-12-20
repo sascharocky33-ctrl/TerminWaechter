@@ -107,6 +107,14 @@ def erinnerungen_pruefen():
     verbindung.commit()
     verbindung.close()
 
+@app.route("/impressum")
+def impressum():
+    return render_template("impressum.html")
+
+@app.route("/datenschutz")
+def datenschutz():
+    return render_template("datenschutz.html")
+
 @app.route("/registrieren", methods=["GET", "POST"])
 def registrieren():
     if request.method == "POST":
