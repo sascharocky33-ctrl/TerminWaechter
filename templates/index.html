@@ -36,11 +36,10 @@
                         <option value="30">30 Tage vorher</option>
                     </select>
                 </p>
-                                <p>
+                <p>
                     <label>E-Mail-Adresse für die Erinnerung:</label>
                     <input type="email" name="email" value="{{ firmen_email }}" placeholder="info@firma.de" required>
                 </p>
-
                 <p>
                     <label>Notiz (optional):</label>
                     <input type="text" name="notiz">
@@ -55,7 +54,7 @@
                 {% for termin in ueberfaellig %}
                     <li class="termin-eintrag ueberfaellig">
                         <div>
-                            <strong>{{ termin[2] }}</strong> – {{ termin[1] }}
+                            <strong>{{ termin[2]|deutsches_datum }}</strong> – {{ termin[1] }}
                             {% if termin[3] %}
                                 <br><small style="color: #64748b;">{{ termin[3] }}</small>
                             {% endif %}
@@ -87,7 +86,7 @@
                 {% for termin in anstehend %}
                     <li class="termin-eintrag anstehend">
                         <div>
-                            <strong>{{ termin[2] }}</strong> – {{ termin[1] }}
+                            <strong>{{ termin[2]|deutsches_datum }}</strong> – {{ termin[1] }}
                             {% if termin[3] %}
                                 <br><small style="color: #64748b;">{{ termin[3] }}</small>
                             {% endif %}

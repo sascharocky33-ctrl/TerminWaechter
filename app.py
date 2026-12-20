@@ -12,6 +12,14 @@ load_dotenv()
 app = Flask(__name__)
 app.secret_key = "terminwaechter-geheimer-schluessel-bitte-spaeter-aendern"
 
+@app.template_filter("deutsches_datum")
+def deutsches_datum_filter(datum_text):
+    try:
+        jahr, monat, tag = datum_text.split("-")
+        return f"{tag}.{monat}.{jahr}"
+    except Exception:
+        return datum_text
+
 def datenbank_vorbereiten():
     verbindung = sqlite3.connect("termine.db")
     zeiger = verbindung.cursor()
@@ -79,12 +87,13 @@ def erinnerungen_pruefen():
         erinnerung_ab = faellig_am - timedelta(days=vorlauf_tage)
 
         if heute >= erinnerung_ab:
-            betreff = f"TerminWächter Erinnerung: {titel} (fällig am {datum_text})"
+            datum_de = deutsches_datum_filter(datum_text)
+            betreff = f"TerminWächter Erinnerung: {titel} (fällig am {datum_de})"
             text = (
                 f"Hallo,\n\n"
                 f"dies ist Ihre automatische Erinnerung vom TerminWächter:\n\n"
                 f"Frist / Termin: {titel}\n"
-                f"Fälligkeitsdatum: {datum_text}\n"
+                f"Fälligkeitsdatum: {datum_de}\n"
                 f"Eingestellte Vorlaufzeit: {vorlauf_tage} Tage\n"
             )
             if notiz:
