@@ -63,7 +63,6 @@ def email_senden(empfaenger, betreff, inhalt):
         print(f"Fehler beim E-Mail-Versand: {fehler}")
         return False
 
-
 def erinnerungen_pruefen():
     heute = date.today()
     verbindung = sqlite3.connect("termine.db")
@@ -120,6 +119,7 @@ def registrieren():
 
             session["firma_id"] = firma_id
             session["firmenname"] = firmenname
+            session["firmen_email"] = email
             return redirect("/")
         except sqlite3.IntegrityError:
             verbindung.close()
@@ -142,6 +142,7 @@ def login():
         if firma and check_password_hash(firma[2], passwort):
             session["firma_id"] = firma[0]
             session["firmenname"] = firma[1]
+            session["firmen_email"] = email
             return redirect("/")
         else:
             return render_template("login.html", fehler="E-Mail-Adresse oder Passwort ist falsch.")
@@ -199,6 +200,7 @@ def startseite():
     return render_template(
         "index.html",
         firmenname=session["firmenname"],
+        firmen_email=session.get("firmen_email", ""),
         ueberfaellig=ueberfaellige_termine,
         anstehend=anstehende_termine
     )
