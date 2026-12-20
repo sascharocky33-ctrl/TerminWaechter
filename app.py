@@ -10,7 +10,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = "terminwaechter-geheimer-schluessel-bitte-spaeter-aendern"
+app.secret_key = os.getenv("SECRET_KEY", "terminwaechter-lokaler-test-schluessel")
 
 @app.template_filter("deutsches_datum")
 def deutsches_datum_filter(datum_text):
@@ -262,6 +262,7 @@ def termin_loeschen(termin_id):
     verbindung.close()
     return redirect("/")
 
+datenbank_vorbereiten()
+
 if __name__ == "__main__":
-    datenbank_vorbereiten()
     app.run(debug=True)
