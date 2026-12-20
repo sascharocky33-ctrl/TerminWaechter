@@ -1,7 +1,13 @@
+import os
 import sqlite3
+import smtplib
+from email.message import EmailMessage
 from datetime import date, timedelta
+from dotenv import load_dotenv
 from flask import Flask, render_template, request, redirect, session
 from werkzeug.security import generate_password_hash, check_password_hash
+
+load_dotenv()
 
 app = Flask(__name__)
 app.secret_key = "terminwaechter-geheimer-schluessel-bitte-spaeter-aendern"
@@ -32,6 +38,32 @@ def datenbank_vorbereiten():
     verbindung.commit()
     verbindung.close()
 
+def email_senden(empfaenger, betreff, inhalt):
+    absender = os.getenv("GMAIL_ABSENDER")
+    passwort = os.getenv("GMAIL_PASSWORT")
+
+    if not absender or not passwort:
+        print("FEHLER: GMAIL_ABSENDER oder GMAIL_PASSWORT fehlt in der .env-Datei!")
+        return False
+
+    nachricht = EmailMessage()
+    nachricht["Subject"] = betreff
+    nachricht["From"] = f"TerminWächter <{absender}>"
+    nachricht["To"] = empfaenger
+    nachricht.set_content(inhalt)
+
+    try:
+        server_adresse = "smtp" + ".gmail.com"
+        with smtplib.SMTP_SSL(server_adresse, 465) as server:
+            server.login(absender, passwort)
+            server.send_message(nachricht)
+        print(f"Echte E-Mail erfolgreich gesendet an: {empfaenger}")
+        return True
+    except Exception as fehler:
+        print(f"Fehler beim E-Mail-Versand: {fehler}")
+        return False
+
+
 def erinnerungen_pruefen():
     heute = date.today()
     verbindung = sqlite3.connect("termine.db")
@@ -48,16 +80,21 @@ def erinnerungen_pruefen():
         erinnerung_ab = faellig_am - timedelta(days=vorlauf_tage)
 
         if heute >= erinnerung_ab:
-            print("\n" + "=" * 50)
-            print("AUTOMATISCHE E-MAIL-ERINNERUNG WIRD VERSENDET:")
-            print(f"An:      {email}")
-            print(f"Betreff: TerminWächter Erinnerung – {titel} (fällig am {datum_text})")
-            print(f"Text:    Hallo, die Frist '{titel}' ist am {datum_text} fällig (Vorlaufzeit: {vorlauf_tage} Tage).")
+            betreff = f"TerminWächter Erinnerung: {titel} (fällig am {datum_text})"
+            text = (
+                f"Hallo,\n\n"
+                f"dies ist Ihre automatische Erinnerung vom TerminWächter:\n\n"
+                f"Frist / Termin: {titel}\n"
+                f"Fälligkeitsdatum: {datum_text}\n"
+                f"Eingestellte Vorlaufzeit: {vorlauf_tage} Tage\n"
+            )
             if notiz:
-                print(f"Notiz:   {notiz}")
-            print("=" * 50 + "\n")
+                text += f"Notiz: {notiz}\n"
+            text += "\nViele Grüße\nIhr TerminWächter-Team"
 
-            zeiger.execute("UPDATE termine SET erinnert = 1 WHERE id = ?", (termin_id,))
+            erfolgreich = email_senden(email, betreff, text)
+            if erfolgreich:
+                zeiger.execute("UPDATE termine SET erinnert = 1 WHERE id = ?", (termin_id,))
 
     verbindung.commit()
     verbindung.close()
