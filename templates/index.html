@@ -69,7 +69,7 @@
                         </div>
                         <div class="aktionen">
                             <a href="/bearbeiten/{{ termin[0] }}" class="btn btn-klein btn-grau">Bearbeiten</a>
-                            <form method="POST" action="/loeschen/{{ termin[0] }}" style="margin: 0;">
+                            <form method="POST" action="/loeschen/{{ termin[0] }}" style="margin: 0;" onsubmit="return confirm('Möchten Sie diesen Termin wirklich löschen?');">
                                 <button type="submit" class="btn btn-klein btn-rot">Löschen</button>
                             </form>
                         </div>
@@ -101,7 +101,7 @@
                         </div>
                         <div class="aktionen">
                             <a href="/bearbeiten/{{ termin[0] }}" class="btn btn-klein btn-grau">Bearbeiten</a>
-                            <form method="POST" action="/loeschen/{{ termin[0] }}" style="margin: 0;">
+                            <form method="POST" action="/loeschen/{{ termin[0] }}" style="margin: 0;" onsubmit="return confirm('Möchten Sie diesen Termin wirklich löschen?');">
                                 <button type="submit" class="btn btn-klein btn-rot">Löschen</button>
                             </form>
                         </div>
