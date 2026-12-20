@@ -161,12 +161,12 @@ def login():
 @app.route("/logout")
 def logout():
     session.clear()
-    return redirect("/login")
+    return redirect("/")
 
 @app.route("/", methods=["GET", "POST"])
 def startseite():
     if "firma_id" not in session:
-        return redirect("/login")
+        return render_template("willkommen.html")
 
     firma_id = session["firma_id"]
     verbindung = sqlite3.connect("termine.db")
